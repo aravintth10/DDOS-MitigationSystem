@@ -1,177 +1,130 @@
-# GDSC_WHIZZCODERS
-DDOSheild a real-time DDoS detection and mitigation dashboard!
+# DDoS Protection System
 
-To implement the DDoS protection system you need to create 
+A real-time DDoS protection and monitoring system with anomaly detection, rate limiting, and automated IP blocking.
 
-Step 1: Prepare the Code and Files
-Before uploading to GitHub, organize your project with all necessary files:
+## Project Structure
 
-Main Application Code (main.py)
+```
+GDSC_WHIZZCODERS/
+├── frontend/              # Vite + React frontend
+│   ├── src/
+│   │   ├── components/
+│   │   │   └── Dashboard.jsx
+│   │   ├── App.jsx
+│   │   ├── main.jsx
+│   │   └── index.css
+│   ├── index.html
+│   ├── vite.config.js
+│   ├── tailwind.config.js
+│   ├── postcss.config.js
+│   └── package.json
+├── backend/               # FastAPI backend
+│   ├── main.py
+│   ├── requirements.txt
+│   └── Dockerfile
+└── docker-compose.yml
+```
 
-Write your FastAPI application code in main.py. This file should include the core logic for DDoS protection, such as rate limiting, anomaly detection, and integrations with Redis and external APIs. Ensure the code is:
+## Features
 
-Clean and well-commented.
-Uses type hints where applicable.
-Handles exceptions gracefully.
-Includes logging (e.g., using Python’s logging module).
-Dependencies (requirements.txt)
+- **Real-time Traffic Monitoring** - Track RPS, response times, error rates
+- **Z-score Anomaly Detection** - Statistical analysis to detect unusual patterns
+- **Automatic Rate Limiting** - Per-IP request throttling
+- **IP Blocking System** - Automatic and manual IP blocking
+- **Challenge System** - CAPTCHA challenges for suspicious IPs
+- **Redis TimeSeries** - Efficient metrics storage
+- **Interactive Dashboard** - Real-time charts and alerts
 
-Create a requirements.txt file listing all Python dependencies. In your virtual environment, run
+## DDoS Mitigation Mechanisms
 
-Copy
-pip freeze > requirements.txt
-This might include libraries like fastapi, uvicorn, redis, python-dotenv, and requests.
+1. **Rate Limiting**: 100 requests/minute per IP (configurable)
+2. **Anomaly Detection**: Z-score based detection (threshold: 3.0)
+3. **Auto-blocking**: IPs with anomalous behavior are automatically blocked
+4. **Challenge Mode**: High-traffic IPs receive CAPTCHA challenges
+5. **Manual Controls**: Block/unblock IPs via API
 
-Environment Variables (.env.example)
+## Prerequisites
 
-Since the project uses sensitive data like API keys, avoid hardcoding them. Instead:
+- Docker and Docker Compose
+- Node.js 18+ (for local development)
+- Python 3.9+ (for local development)
 
-Create a .env.example file with placeholder values, e.g.:
+## Quick Start with Docker
 
+```bash
+# Start all services
+docker-compose up -d
 
-Copy
-REDIS_HOST=localhost
-REDIS_PORT=6379
-CLOUDFLARE_API_KEY=your_cloudflare_api_key
-THREAT_INTELLIGENCE_API_KEY=your_threat_intel_api_key
-Do not commit the actual .env file containing real keys.
-Ignore Unnecessary Files (.gitignore)
+# View logs
+docker-compose logs -f
 
-Create a .gitignore file to exclude sensitive or temporary files. A basic Python .gitignore might look like:
+# Stop services
+docker-compose down
+```
 
- 
-# Python
-__pycache__/
-*.py[cod]
-*.egg-info/
+Access the application:
+- Frontend: http://localhost:3000
+- Backend API: http://localhost:5000
+- Redis Insight: http://localhost:8001
 
-# Virtualenv
-venv/
-ENV/
+## Local Development
 
-# Environment variables
-.env
-License (LICENSE)
+### Frontend
 
-Add a LICENSE file to make your project open-source. The MIT License is a popular choice:
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-text
+### Backend
 
-Collapse
-
-Wrap
-
-Copy
-MIT License
-
-Copyright (c) [year] [your name]
-
-Permission is hereby granted, free of charge, to any person obtaining a copy...
-(Include the full MIT License text.)
-
-Documentation (README.md)
-
-Write a comprehensive README.md in Markdown to guide users. Include these sections:
-
-Overview: Briefly describe the project (e.g., "A real-time DDoS protection system using FastAPI, Redis, and Cloudflare").
-Features: List key functionalities (e.g., rate limiting, anomaly detection, IP blocking).
-Requirements: Mention dependencies like Python, Redis, and API keys.
-Installation: Provide steps to set up the project (see below).
-Configuration: Explain how to set up environment variables using .env.
-Usage: Show how to run the app and use the API (e.g., a curl example for /api/verify).
-License: State the license (e.g., "MIT License").
-Example installation section:
-
-markdown
-
-Collapse
-
-Wrap
-
-Copy
-### Installation
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/yourusername/ddos-protection.git
-   cd ddos-protection
-Install dependencies:
-bash
-
-Collapse
-
-Wrap
-
-Copy
+```bash
+cd backend
 pip install -r requirements.txt
-Install Redis (e.g., via Docker):
-bash
+uvicorn main:app --reload --port 5000
+```
 
-Collapse
+### Redis
 
-Wrap
+```bash
+docker run -d -p 6379:6379 redis/redis-stack:latest
+```
 
-Copy
-docker run -d -p 6379:6379 redis
-Step 2: Set Up Git Locally
-Once your files are ready, initialize a Git repository:
+## API Endpoints
 
-Initialize Git:
-bash
+- `GET /api/metrics` - Get dashboard metrics
+- `GET /api/anomalies` - Get detected anomalies
+- `POST /api/mitigate` - Add mitigation action (block/challenge/unblock)
+- `GET /health` - Health check
 
-Collapse
+## Configuration
 
-Wrap
+Environment variables in `docker-compose.yml`:
+- `REDIS_HOST` - Redis server host (default: redis)
+- `REDIS_PORT` - Redis server port (default: 6379)
 
-Copy
-git init
-Add Files:
-bash
+Constants in `backend/main.py`:
+- `RATE_LIMIT_MAX_REQUESTS` - Max requests per window (default: 100)
+- `RATE_LIMIT_WINDOW` - Time window in seconds (default: 60)
+- `ZSCORE_THRESHOLD` - Anomaly detection threshold (default: 3.0)
+- `BLOCK_DURATION` - Auto-block duration in seconds (default: 3600)
 
-Collapse
+## Build for Production
 
-Wrap
+### Frontend
 
-Copy
-git add .
-Commit Changes:
-bash
+```bash
+cd frontend
+npm run build
+```
 
-Collapse
+The build output will be in `frontend/dist/`
 
-Wrap
+### Backend
 
-Copy
-git commit -m "Initial commit"
-Set the Main Branch: GitHub now prefers main over master as the default branch:
-bash
+The backend is production-ready with the existing Dockerfile.
 
-Collapse
+## License
 
-Wrap
-
-Copy
-git branch -M main
-Step 3: Create and Push to GitHub
-Upload your project to GitHub:
-
-Create a New Repository on GitHub:
-Go to GitHub and click "New Repository."
-Name it (e.g., ddos-protection).
-Set it to public (or private if preferred).
-Choose main as the default branch.
-Add a description: "A real-time DDoS protection system using FastAPI, Redis, and Cloudflare."
-Do not initialize with a README (you’ve already created one).
-Link Local Repository to GitHub: Replace yourusername with your GitHub username:
-bash
-
-for ddos-protection implement fastapi, redis, cloudflare, and python to improve visibility.
-Verify README: Ensure the README.md renders correctly with proper Markdown formatting (headers, code blocks, etc.).
-Test Locally (Optional): Before finalizing, test the project locally with:
-bash
-
-
-Copy
-uvicorn main:app --reload
-Confirm that Redis and API integrations work as expected.
-
-
+See LICENSE file for details.
